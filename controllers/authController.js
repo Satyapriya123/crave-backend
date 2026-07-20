@@ -6,7 +6,8 @@ const generateToken = (id) => {
 };
 
 export const registerUser = async (req, res) => {
-  const { name, email, password } = req.body;
+  // ✅ EXTRACT ROLE ALONG WITH OTHER DETAILS
+  const { name, email, password, role } = req.body;
 
   try {
     const userExists = await User.findOne({ email });
@@ -14,7 +15,14 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ message: 'User already exists' });
     }
 
-    const user = await User.create({ name, email, password });
+    // ✅ CREATE USER WITH ROLE (Defaults to 'user' if none is provided)
+    // The password will be automatically hashed by your User.js model!
+    const user = await User.create({ 
+      name, 
+      email, 
+      password,
+      role: role || 'user'
+    });
 
     res.status(201).json({
       _id: user._id,
